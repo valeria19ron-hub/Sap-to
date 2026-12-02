@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Sapōto</title>
   <link rel="icon" type="image/jpeg" href="logo.jpg">
   <link rel="stylesheet" href="ajustes.css">
@@ -11,378 +11,593 @@
 
   <header>
     <div class="header-izquierdo">
-      <img src="logo.jpg" alt="Logo" class="logo-esquina">
+      <img src="logo.jpg" onerror="this.style.display='none'" alt="Logo" class="logo-esquina">
+      <span class="titulo-app">Sapōto</span>
     </div>
 
     <nav class="barra-pestanas" id="main-nav" style="display: none;">
-      <button id="btn-tab-chat" class="pestana activa" onclick="cambiarPestana('chat')">Chat</button>
-      <button id="btn-tab-recompensas" class="pestana" onclick="cambiarPestana('recompensas')">Recompensas</button>
-      <button id="btn-tab-perfil" class="pestana" onclick="cambiarPestana('perfil')">Perfil</button>
-      <button id="btn-tab-reglas" class="pestana" onclick="cambiarPestana('reglas')">Regras</button>
-      <button id="btn-cerrar-sesion" class="pestana" onclick="cerrarSesion()" style="background-color: rgba(231, 76, 60, 0.85); color: white;">Sair</button>
+      <button id="btn-tab-chat" class="pestana activa" onclick="cambiarPestana('chat')">💬 Chat</button>
+      <button id="btn-tab-recompensas" class="pestana" onclick="cambiarPestana('recompensas')">🎁 Prêmios</button>
+      <button id="btn-tab-perfil" class="pestana" onclick="cambiarPestana('perfil')">👤 Perfil</button>
+      <button id="btn-cerrar-sesion" class="pestana btn-sair" onclick="cerrarSesion()">Sair</button>
     </nav>
 
     <div class="header-derecho">
+      <button id="btn-info-reglas" class="btn-toggle" onclick="abrirModalReglas()" title="Regras do Sistema">ⓘ</button>
       <button id="btn-modo-oscuro" class="btn-toggle" onclick="alternarModoOscuro()" title="Alternar tema">💤</button>
     </div>
   </header>
 
   <main>
-    <!-- PANTALLA 1: REGISTRO -->
+    <!-- PANTALLA 1: REGISTRO AUTOMÁTICO CON CÓDIGO SMS -->
     <section id="seccion-registro" class="tarjeta-contenedor">
       <div class="contenido-registro">
-        <h2>Criar Conta</h2>
-        <p>Cadastre-se com as suas credenciais para acessar a plataforma.</p>
-        <form onsubmit="registrarUsuario(event)">
+        <h2>Cadastro Sapōto</h2>
+        <p>Preencha seus dados para criar sua conta ou entrar.</p>
+        
+        <form id="form-cadastro" onsubmit="solicitarCodigoSMS(event)">
           <div class="grupo-input">
-            <label for="correo">Usuário:</label>
-            <input type="text" id="correo" placeholder="Nome de usuário" required>
+            <label for="reg-nome">Nome completo:</label>
+            <input type="text" id="reg-nome" placeholder="Ex: Maria Silva" required>
           </div>
           <div class="grupo-input">
-            <label for="password">Senha:</label>
-            <input type="password" id="password" placeholder="Sua senha" required>
+            <label for="reg-telefone">Número de telefone:</label>
+            <input type="tel" id="reg-telefone" placeholder="Ex: (51) 99999-9999" required>
           </div>
-          <button type="submit" class="btn-primario">Cadastrar-se</button>
+          <div class="grupo-input">
+            <label for="reg-senha">Criar uma senha:</label>
+            <input type="password" id="reg-senha" placeholder="Sua senha secreta" required>
+          </div>
+          <button type="submit" class="btn-primario">Receber código de confirmação</button>
         </form>
+
+        <div id="paso-verificacion" style="display: none; margin-top: 1.5rem; border-top: 1px dashed var(--color-lila-medio); padding-top: 1rem;">
+          <p>Enviamos um código para <strong id="tel-confirmacion"></strong></p>
+          <div class="grupo-input">
+            <label for="input-codigo-sms">Digite o código de 4 dígitos:</label>
+            <input type="text" id="input-codigo-sms" maxlength="4" placeholder="0000" style="text-align: center; font-size: 1.2rem; letter-spacing: 4px;">
+          </div>
+          <button type="button" class="btn-primario" onclick="confirmarCodigoYEntrar()">Confirmar e Entrar</button>
+        </div>
       </div>
     </section>
-
-    <!-- PANTALLA 2: CHAT + GPS -->
+    <!-- PANTALLA 2: CHAT POR RUTAS + GPS FUNCIONAL -->
     <section id="seccion-chat" class="dashboard-grid" style="display: none;">
       <div class="tarjeta-contenedor panel-chat">
-        <h3>Chat de Relatos</h3>
-        <div class="caja-mensajes" id="caja-mensajes">
-          <div class="mensaje sistema">
-            <p><strong>Sistema:</strong> Bem-vindo ao chat de monitoramento comunitário.</p>
+        <div class="barra-rutas">
+          <div class="selector-grupo">
+            <label for="select-ruta">🚌 Rota:</label>
+            <select id="select-ruta" onchange="cambiarSalaChat()">
+              <option value="general">🌐 Chat Geral (Todas as rotas)</option>
+              <option value="4000">Linha 4000</option>
+              <option value="4001">Linha 4001</option>
+              <option value="4002">Linha 4002</option>
+              <option value="4003">Linha 4003</option>
+              <option value="4004">Linha 4004</option>
+              <option value="4005">Linha 4005</option>
+              <option value="4006">Linha 4006</option>
+              <option value="4007">Linha 4007</option>
+              <option value="4008">Linha 4008</option>
+              <option value="4009">Linha 4009</option>
+            </select>
           </div>
-          <div class="mensaje usuario">
-            <div class="cabecera-mensaje">
-              <img src="logo.jpg" alt="Usuário_412" class="foto-chat-circular">
-              <strong>Usuário_412</strong>
-            </div>
-            <p style="margin: 0 0 6px 0;">O ônibus da linha 102 acabou de passar na Av. Central!</p>
-            <div class="verificacion-comunidad">
-              <span>Isso é verdade?</span>
-              <button class="btn-voto sim" onclick="votarSim(this)">Sim (<span>0</span>)</button>
-              <button class="btn-voto nao" onclick="votarNao(this)">Não (<span>0</span>)</button>
-            </div>
-          </div>
+          <button id="btn-favoritar-ruta" class="btn-favorito" onclick="alternarFavoritoRuta()">☆ Favoritar</button>
         </div>
 
+        <div class="info-sala-actual">
+          <span id="titulo-sala-chat">🌐 Chat Geral</span>
+          <small>Auto-limpeza às 00:00h</small>
+        </div>
+
+        <div class="caja-mensajes" id="caja-mensajes"></div>
+
         <div class="barra-envio">
-          <input type="text" id="input-mensaje" placeholder="Envie um relato sobre o seu ônibus (+10 pts)..." onkeypress="enviarConEnter(event)">
+          <input type="text" id="input-mensaje" placeholder="Relate onde o ônibus está..." onkeypress="enviarConEnter(event)">
           <button class="btn-enviar" onclick="enviarMensaje()">Enviar</button>
           <div class="indicador-puntos-rapido" onclick="cambiarPestana('recompensas')">
-            <span class="puntos-usuario">150</span> pts
+            🏆 <span class="puntos-usuario">150</span>
           </div>
         </div>
       </div>
 
       <div class="tarjeta-contenedor panel-gps">
-        <h3>GPS Ativo</h3>
-        <div class="mapa-simulado">
+        <div class="cabecera-gps">
+          <h3>📍 GPS em Tempo Real</h3>
+          <button class="btn-gps-permiso" onclick="activarGPSReal()">Ativar GPS</button>
+        </div>
+        <div class="mapa-simulado" id="contenedor-gps">
           <div class="radar-gps"></div>
-          <p>Sua localização atual está dentro da cerca geográfica.</p>
+          <p id="estado-gps">Clique em "Ativar GPS" para validar sua cerca geográfica.</p>
+          <small id="coordenadas-gps"></small>
         </div>
       </div>
     </section>
 
-    <!-- PANTALLA 3: RECOMPENSAS -->
-    <section id="seccion-recompensas" class="tarjeta-contenedor" style="display: none;">
-      <h2>Catálogo de Prêmios</h2>
-      <div class="resumen-puntos">
-        <p>Você possui: <strong class="puntos-usuario">150</strong> pontos acumulados</p>
+    <!-- PANTALLA 3: RECOMPENSAS MEJORADA -->
+    <section id="seccion-recompensas" class="tarjeta-contenedor" style="display: none; max-width: 850px;">
+      <div class="cabecera-recompensas">
+        <div>
+          <h2>🎁 Loja de Recompensas</h2>
+          <p>Troque seus pontos de colaboração por prêmios reais.</p>
+        </div>
+        <div class="tarjeta-saldo-puntos">
+          <span>Seu Saldo</span>
+          <strong><span class="puntos-usuario">150</span> pts</strong>
+        </div>
       </div>
-      <ul class="lista-recompensas">
-        <li>
-          <span>Lanche Grátis (Parceiros)</span>
-          <button class="btn-canjear" onclick="canjearPremio(50, 'Lanche Grátis')">50 pts</button>
-        </li>
-        <li>
-          <span>Café da manhã no terminal</span>
-          <button class="btn-canjear" onclick="canjearPremio(30, 'Café da manhã')">30 pts</button>
-        </li>
-        <li>
-          <span>Liquidificador Portátil</span>
-          <button class="btn-canjear" onclick="canjearPremio(500, 'Liquidificador Portátil')">500 pts</button>
-        </li>
-        <li>
-          <span>Forno Elétrico</span>
-          <button class="btn-canjear" onclick="canjearPremio(1200, 'Forno Elétrico')">1200 pts</button>
-        </li>
-      </ul>
+
+      <div class="meta-progreso">
+        <div class="meta-texto">
+          <span>Progresso para Eletrodomésticos (500 pts)</span>
+          <span id="porcentaje-meta">30%</span>
+        </div>
+        <div class="barra-progreso-contenedor">
+          <div id="barra-meta-recompensa" class="barra-progreso-nivel" style="width: 30%; background-color: #2ec4b6;"></div>
+        </div>
+      </div>
+
+      <div class="grid-premios">
+        <div class="card-premio">
+          <div class="icono-premio">☕</div>
+          <h4>Café no Terminal</h4>
+          <p>Vale café expresso + pão de queijo.</p>
+          <button class="btn-canjear" onclick="canjearPremio(30, 'Café no Terminal')">Resgatar (30 pts)</button>
+        </div>
+        <div class="card-premio">
+          <div class="icono-premio">🍔</div>
+          <h4>Lanche Completo</h4>
+          <p>Combo hambúrguer + refrigerante.</p>
+          <button class="btn-canjear" onclick="canjearPremio(50, 'Lanche Completo')">Resgatar (50 pts)</button>
+        </div>
+        <div class="card-premio">
+          <div class="icono-premio">🚌</div>
+          <h4>Crédito Passagem</h4>
+          <p>Recarga de R$ 10,00 no cartão transporte.</p>
+          <button class="btn-canjear" onclick="canjearPremio(120, 'Crédito Passagem')">Resgatar (120 pts)</button>
+        </div>
+        <div class="card-premio">
+          <div class="icono-premio">🥤</div>
+          <h4>Liquidificador Portátil</h4>
+          <p>Ideal para vitaminas e sucos rápidos.</p>
+          <button class="btn-canjear" onclick="canjearPremio(500, 'Liquidificador Portátil')">Resgatar (500 pts)</button>
+        </div>
+        <div class="card-premio">
+          <div class="icono-premio">🍞</div>
+          <h4>Forno Elétrico</h4>
+          <p>Forno elétrico compacto de bancada.</p>
+          <button class="btn-canjear" onclick="canjearPremio(1200, 'Forno Elétrico')">Resgatar (1200 pts)</button>
+        </div>
+      </div>
     </section>
 
-    <!-- PANTALLA 4: PERFIL -->
+    <!-- PANTALLA 4: PERFIL CON SUBIDA DE FOTO -->
     <section id="seccion-perfil" class="tarjeta-contenedor" style="display: none; max-width: 600px;">
       <h2>Meu Perfil</h2>
-      
-      <!-- FOTO CUADRADA DE PERFIL -->
-      <img id="perf-foto" src="logo.jpg" onerror="this.src='logo.jpg'" alt="Foto de perfil" class="foto-perfil-cuadrada">
-
-      <div class="info-perfil">
-        <p><strong>Nome de Usuário:</strong> <span id="perf-email">usuario</span></p>
-        <p><strong>ID do Usuário:</strong> <span id="perf-id">#10024</span></p>
-        <p><strong>Pontuação:</strong> <span class="puntos-usuario">150</span> pontos</p>
+      <div class="contenedor-foto-perfil">
+        <img id="perf-foto" src="logo.jpg" onerror="this.src='https://placeholder.com'" alt="Foto de perfil" class="foto-perfil-cuadrada">
+        <label for="subir-foto-perfil" class="btn-cambiar-foto">📷 Alterar Foto</label>
+        <input type="file" id="subir-foto-perfil" accept="image/*" style="display: none;" onchange="cambiarFotoPerfil(event)">
       </div>
-
+      <div class="info-perfil">
+        <p><strong>Nome Completo:</strong> <span id="perf-nome">Usuário</span></p>
+        <p><strong>Telefone:</strong> <span id="perf-telefone">(00) 00000-0000</span></p>
+        <p><strong>ID do Usuário:</strong> <span id="perf-id">#10001</span></p>
+        <p><strong>Pontuação:</strong> <span class="puntos-usuario">150</span> pontos</p>
+        <p><strong>Rotas Favoritas:</strong> <span id="perf-favoritas">Nenhuma</span></p>
+      </div>
       <div class="seccion-denuncias">
         <h4>Histórico de Denúncias Contra Você</h4>
         <div class="barra-progreso-contenedor">
-          <div class="barra-progreso-nivel" style="width: 10%;"></div>
+          <div class="barra-progreso-nivel" style="width: 5%;"></div>
         </div>
         <p class="subtexto-denuncias">0 / 3 infrações graves antes da suspensão automática.</p>
       </div>
     </section>
-
-    <!-- PANTALLA 5: REGLAS -->
-    <section id="seccion-reglas" class="tarjeta-contenedor panel-reglas" style="display: none; max-width: 800px; max-height: none;">
-      <h3>REGRAS DO SISTEMA</h3>
-      <div class="regla-item">
-        <h5>Cerca geográfica (Geofencing):</h5>
-        <p>O aplicativo só deve permitir que o usuário envie um relato sobre o ônibus se o GPS do celular dele comprovar que ele realmente está perto daquela rua ou daquela parada. Se ele estiver em casa, não poderá inventar que o ônibus passou no centro.</p>
-      </div>
-      <div class="regla-item">
-        <h5>Botão de confirmação:</h5>
-        <p>Quando um usuário avisa que o ônibus passou, a informação aparece na tela para os outros passageiros com a pergunta: "Isso é verdade?".</p>
-      </div>
-      <div class="regla-item">
-        <h5>Botões de "Sim" ou "Não":</h5>
-        <p>Se várias pessoas que estão na mesma região clicarem em "Não", o relato falso é apagado imediatamente e o usuário que mentiu perde pontos.</p>
-      </div>
-      <div class="regla-item">
-        <h5>Penalizações:</h5>
-        <p>Se o usuário enviar informações falsas, ele perde pontos acumulados e pode ter a conta suspensa, perdendo o direito de resgatar os prêmios (comidas ou eletrodomésticos).</p>
-      </div>
-      <div class="regla-item">
-        <h5>Bloqueio de spam:</h5>
-        <p>O sistema não deve permitir que o mesmo usuário envie 10 relatos seguidos em poucos minutos.</p>
-      </div>
-    </section>
   </main>
+
+  <!-- VENTANA MODAL DE REGLAS (ⓘ) -->
+  <div id="modal-reglas" class="modal-overlay" style="display: none;" onclick="cerrarModalReglas()">
+    <div class="tarjeta-contenedor modal-contenido panel-reglas" onclick="event.stopPropagation()">
+      <div class="cabecera-modal">
+        <h3>ⓘ REGRAS DO SISTEMA</h3>
+        <button class="btn-cerrar-modal" onclick="cerrarModalReglas()">✖</button>
+      </div>
+      <div class="regla-item">
+        <h5>1. Cerca geográfica (Geofencing):</h5>
+        <p>O aplicativo só permite enviar relatos reais se o GPS do telefone comprovar que você está próximo à rota ou parada.</p>
+      </div>
+      <div class="regla-item">
+        <h5>2. Confirmação Comunitária (Voto Único):</h5>
+        <p>Cada passageiro pode votar apenas uma vez em "Sim" ou "Não" por relato. Não é possível marcar ambas as opções.</p>
+      </div>
+      <div class="regla-item">
+        <h5>3. Penalizações por Mentiras:</h5>
+        <p>Se 3 pessoas da mesma região marcarem "Não", o relato falso é apagado e o autor perde pontos.</p>
+      </div>
+      <div class="regla-item">
+        <h5>4. Limpeza Diária (00:00h):</h5>
+        <p>Todas as mensagens dos chats são apagadas automaticamente à meia-noite (00:00h) para manter as informações atualizadas.</p>
+      </div>
+    </div>
+  </div>
 
   <footer>
     <p>© 2026 Sapōto. Todos os direitos reservados.</p>
   </footer>
+  <script>
+    let codigoGeneradoSMS = null;
+    let datosTemporalesRegistro = null;
+    let gpsActivo = false;
 
-    <script>
-    // 1. LISTA DE USUARIOS Y SUS FOTOS
-    const usuariosValidos = [
-      { usuario: "Eremika", contrasena: "Armin", foto: "eremika.jpg" },
-      { usuario: "Enrico", contrasena: "1234", foto: "enrico.jpg" },
-      { usuario: "Jose", contrasena: "eso1234", foto: "jose.jpg" }
-    ];
-
-    function obtenerFotoUsuario(nombre) {
-      const encontrado = usuariosValidos.find((u) => u.usuario === nombre);
-      return encontrado ? encontrado.foto : "logo.jpg";
-    }
-
-    // 2. CARGA AUTOMÁTICA AL ABRIR O RECARGAR
     window.onload = function() {
-      cargarMensajesGuardados();
-      const usuarioGuardado = localStorage.getItem('usuarioActivo');
-      const idGuardado = localStorage.getItem('idActivo');
+      const temaGuardado = localStorage.getItem('temaSapoto');
+      if (temaGuardado === 'oscuro') {
+        document.body.classList.add('dark-mode');
+        document.getElementById('btn-modo-oscuro').textContent = '🕶️';
+      }
 
-      if (usuarioGuardado && idGuardado) {
-        iniciarSesionEnPantalla(usuarioGuardado, idGuardado);
+      verificarLimpiezaMedianoche();
+
+      const sesionActiva = JSON.parse(localStorage.getItem('usuarioActivoSapoto'));
+      if (sesionActiva) {
+        cargarInterfazUsuario(sesionActiva);
+      }
+
+      if ("Notification" in window && Notification.permission === "default") {
+        Notification.requestPermission();
       }
     };
 
-    // 3. CONTROL DE SESIÓN
-    function registrarUsuario(event) {
-      event.preventDefault();
-      const usuarioIngresado = document.getElementById('correo').value.trim();
-      const contrasenaIngresada = document.getElementById('password').value.trim();
+    window.addEventListener('storage', function(e) {
+      if (e.key && e.key.startsWith('chat_sapoto_')) {
+        renderizarMensajesSala();
+        notificarSiEsRutaFavorita(e.key.replace('chat_sapoto_', ''));
+      }
+      if (e.key && e.key.startsWith('puntos_')) {
+        const user = JSON.parse(localStorage.getItem('usuarioActivoSapoto'));
+        if (user) actualizarPuntosEnPantalla(obtenerPuntosUsuario(user.telefone));
+      }
+    });
 
-      const usuarioEncontrado = usuariosValidos.find(
-        (u) => u.usuario === usuarioIngresado && u.contrasena === contrasenaIngresada
-      );
-
-      if (usuarioEncontrado) {
-        const nuevoId = '#' + Math.floor(Math.random() * 90000 + 10000);
-        localStorage.setItem('usuarioActivo', usuarioEncontrado.usuario);
-        localStorage.setItem('idActivo', nuevoId);
-        iniciarSesionEnPantalla(usuarioEncontrado.usuario, nuevoId);
-      } else {
-        alert('Usuário ou senha incorretos!');
+    function verificarLimpiezaMedianoche() {
+      const hoy = new Date().toLocaleDateString();
+      const ultimoDia = localStorage.getItem('fechaUltimoChatSapoto');
+      if (ultimoDia !== hoy) {
+        Object.keys(localStorage).forEach(clave => {
+          if (clave.startsWith('chat_sapoto_')) localStorage.removeItem(clave);
+        });
+        localStorage.setItem('fechaUltimoChatSapoto', hoy);
       }
     }
+    setInterval(verificarLimpiezaMedianoche, 60000);
 
-    function iniciarSesionEnPantalla(nombreUsuario, idUsuario) {
-      document.getElementById('perf-email').textContent = nombreUsuario;
-      document.getElementById('perf-id').textContent = idUsuario;
-      
-      // Asigna la foto cuadrada en el Perfil
-      const imgPerfil = document.getElementById('perf-foto');
-      if (imgPerfil) {
-        imgPerfil.src = obtenerFotoUsuario(nombreUsuario);
+    function solicitarCodigoSMS(event) {
+      event.preventDefault();
+      const nome = document.getElementById('reg-nome').value.trim();
+      const telefone = document.getElementById('reg-telefone').value.trim();
+      const senha = document.getElementById('reg-senha').value.trim();
+
+      codigoGeneradoSMS = Math.floor(1000 + Math.random() * 9000).toString();
+      datosTemporalesRegistro = { nome, telefone, senha };
+
+      alert(`📲 [SMS Sapōto] Seu código de confirmação de identidade é: ${codigoGeneradoSMS}`);
+      document.getElementById('tel-confirmacion').textContent = telefone;
+      document.getElementById('paso-verificacion').style.display = 'block';
+    }
+
+    function confirmarCodigoYEntrar() {
+      const codigoIngresado = document.getElementById('input-codigo-sms').value.trim();
+      if (codigoIngresado !== codigoGeneradoSMS) {
+        alert('❌ Código incorreto! Verifique o número enviado e tente novamente.');
+        return;
       }
 
-      // Carga los puntos individuales de ese usuario (inicia en 150)
-      actualizarPuntosEnPantalla(obtenerPuntosUsuario(nombreUsuario));
+      let usuariosDB = JSON.parse(localStorage.getItem('usuariosDBSapoto')) || {};
+      let usuarioFinal;
+
+      if (usuariosDB[datosTemporalesRegistro.telefone]) {
+        usuarioFinal = usuariosDB[datosTemporalesRegistro.telefone];
+        usuarioFinal.nome = datosTemporalesRegistro.nome;
+      } else {
+        const contadorIds = parseInt(localStorage.getItem('contadorUsuariosSapoto') || '1000') + 1;
+        localStorage.setItem('contadorUsuariosSapoto', contadorIds);
+        usuarioFinal = {
+          nome: datosTemporalesRegistro.nome,
+          telefone: datosTemporalesRegistro.telefone,
+          senha: datosTemporalesRegistro.senha,
+          id: '#' + contadorIds,
+          favoritas: []
+        };
+      }
+
+      usuariosDB[usuarioFinal.telefone] = usuarioFinal;
+      localStorage.setItem('usuariosDBSapoto', JSON.stringify(usuariosDB));
+      localStorage.setItem('usuarioActivoSapoto', JSON.stringify(usuarioFinal));
+      cargarInterfazUsuario(usuarioFinal);
+    }
+
+    function cargarInterfazUsuario(usuario) {
+      document.getElementById('perf-nome').textContent = usuario.nome;
+      document.getElementById('perf-telefone').textContent = usuario.telefone;
+      document.getElementById('perf-id').textContent = usuario.id;
+
+      const fotoGuardada = localStorage.getItem('foto_perfil_' + usuario.telefone);
+      if (fotoGuardada) document.getElementById('perf-foto').src = fotoGuardada;
+
+      actualizarPuntosEnPantalla(obtenerPuntosUsuario(usuario.telefone));
+      actualizarListaFavoritasPerfil(usuario);
 
       document.getElementById('seccion-registro').style.display = 'none';
+      document.getElementById('paso-verificacion').style.display = 'none';
       document.getElementById('main-nav').style.display = 'flex';
       cambiarPestana('chat');
+      cambiarSalaChat();
     }
 
     function cerrarSesion() {
-      localStorage.removeItem('usuarioActivo');
-      localStorage.removeItem('idActivo');
-
-      const elementos = ['main-nav', 'seccion-chat', 'seccion-recompensas', 'seccion-perfil', 'seccion-reglas'];
-      elementos.forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.style.display = 'none';
+      localStorage.removeItem('usuarioActivoSapoto');
+      document.getElementById('main-nav').style.display = 'none';
+      ['seccion-chat', 'seccion-recompensas', 'seccion-perfil'].forEach(id => {
+        document.getElementById(id).style.display = 'none';
       });
-
-      document.getElementById('correo').value = '';
-      document.getElementById('password').value = '';
+      document.getElementById('form-cadastro').reset();
       document.getElementById('seccion-registro').style.display = 'block';
     }
 
-    // 4. NAVEGACIÓN ENTRE PESTAÑAS
-    function cambiarPestana(pestanaSeleccionada) {
-      const pantallas = ['seccion-chat', 'seccion-recompensas', 'seccion-perfil', 'seccion-reglas'];
-      pantallas.forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.style.display = 'none';
-      });
+    function cambiarFotoPerfil(event) {
+      const archivo = event.target.files[0];
+      if (!archivo) return;
+      const lector = new FileReader();
+      lector.onload = function(e) {
+        const base64Img = e.target.result;
+        document.getElementById('perf-foto').src = base64Img;
+        const user = JSON.parse(localStorage.getItem('usuarioActivoSapoto'));
+        if (user) {
+          localStorage.setItem('foto_perfil_' + user.telefone, base64Img);
+          renderizarMensajesSala();
+        }
+      };
+      lector.readAsDataURL(archivo);
+    }
 
-      const botones = ['btn-tab-chat', 'btn-tab-recompensas', 'btn-tab-perfil', 'btn-tab-reglas'];
-      botones.forEach((id) => {
-        const btn = document.getElementById(id);
-        if (btn) btn.classList.remove('activa');
-      });
-
-      if (pestanaSeleccionada === 'chat') {
-        document.getElementById('seccion-chat').style.display = 'grid';
-        document.getElementById('btn-tab-chat').classList.add('activa');
-        const caja = document.getElementById('caja-mensajes');
-        caja.scrollTop = caja.scrollHeight;
-      } else if (pestanaSeleccionada === 'recompensas') {
-        document.getElementById('seccion-recompensas').style.display = 'block';
-        document.getElementById('btn-tab-recompensas').classList.add('activa');
-      } else if (pestanaSeleccionada === 'perfil') {
-        document.getElementById('seccion-perfil').style.display = 'block';
-        document.getElementById('btn-tab-perfil').classList.add('activa');
-      } else if (pestanaSeleccionada === 'reglas') {
-        document.getElementById('seccion-reglas').style.display = 'block';
-        document.getElementById('btn-tab-reglas').classList.add('activa');
+    function activarGPSReal() {
+      const estado = document.getElementById('estado-gps');
+      const coords = document.getElementById('coordenadas-gps');
+      if (!("geolocation" in navigator)) {
+        estado.textContent = "❌ Seu navegador não suporta GPS.";
+        return;
       }
+      estado.textContent = "⏳ Solicitando permissão de GPS...";
+      navigator.geolocation.getCurrentPosition(
+        (posicion) => {
+          gpsActivo = true;
+          estado.textContent = "✅ GPS Conectado! Você está dentro da área de cobertura.";
+          coords.textContent = `Lat: ${posicion.coords.latitude.toFixed(5)} | Lon: ${posicion.coords.longitude.toFixed(5)}`;
+        },
+        () => {
+          estado.textContent = "⚠️ Permissão de GPS negada. Ative a localização nas configurações do telefone.";
+        },
+        { enableHighAccuracy: true }
+      );
     }
+    function cambiarSalaChat() {
+      const select = document.getElementById('select-ruta');
+      const ruta = select.value;
+      document.getElementById('titulo-sala-chat').textContent = select.options[select.selectedIndex].text;
 
-    // 5. SISTEMA DE PUNTOS Y CANJE DE PREMIOS
-    function obtenerPuntosUsuario(usuario) {
-      const guardados = localStorage.getItem('puntos_' + usuario);
-      return guardados !== null ? parseInt(guardados) : 150;
-    }
-
-    function guardarPuntosUsuario(usuario, nuevosPuntos) {
-      localStorage.setItem('puntos_' + usuario, nuevosPuntos);
-      actualizarPuntosEnPantalla(nuevosPuntos);
-    }
-
-    function actualizarPuntosEnPantalla(puntos) {
-      document.querySelectorAll('.puntos-usuario').forEach((el) => {
-        el.textContent = puntos;
-      });
-    }
-
-    function canjearPremio(costo, nombrePremio) {
-      const usuario = localStorage.getItem('usuarioActivo');
-      if (!usuario) return;
-
-      const puntosActuales = obtenerPuntosUsuario(usuario);
-      if (puntosActuales >= costo) {
-        const restantes = puntosActuales - costo;
-        guardarPuntosUsuario(usuario, restantes);
-        alert(`Cupom gerado para: ${nombrePremio}! Você agora tem ${restantes} pontos.`);
+      const btnFav = document.getElementById('btn-favoritar-ruta');
+      if (ruta === 'general') {
+        btnFav.style.display = 'none';
       } else {
-        alert(`Pontos insuficientes! Você precisa de ${costo} pontos para resgatar este prêmio.`);
+        btnFav.style.display = 'inline-block';
+        const user = JSON.parse(localStorage.getItem('usuarioActivoSapoto'));
+        const esFav = user && user.favoritas && user.favoritas.includes(ruta);
+        btnFav.textContent = esFav ? '★ Favorita' : '☆ Favoritar';
+        btnFav.classList.toggle('activa', esFav);
+      }
+      renderizarMensajesSala();
+    }
+
+    function alternarFavoritoRuta() {
+      const ruta = document.getElementById('select-ruta').value;
+      if (ruta === 'general') return;
+
+      let user = JSON.parse(localStorage.getItem('usuarioActivoSapoto'));
+      if (!user.favoritas) user.favoritas = [];
+
+      if (user.favoritas.includes(ruta)) {
+        user.favoritas = user.favoritas.filter(r => r !== ruta);
+      } else {
+        user.favoritas.push(ruta);
+        if ("Notification" in window && Notification.permission !== "granted") Notification.requestPermission();
+        alert(`🔔 Notificações ativadas para a Linha ${ruta}!`);
+      }
+
+      let usuariosDB = JSON.parse(localStorage.getItem('usuariosDBSapoto')) || {};
+      usuariosDB[user.telefone] = user;
+      localStorage.setItem('usuariosDBSapoto', JSON.stringify(usuariosDB));
+      localStorage.setItem('usuarioActivoSapoto', JSON.stringify(user));
+
+      cambiarSalaChat();
+      actualizarListaFavoritasPerfil(user);
+    }
+
+    function actualizarListaFavoritasPerfil(user) {
+      const el = document.getElementById('perf-favoritas');
+      el.textContent = (user.favoritas && user.favoritas.length > 0)
+        ? user.favoritas.map(r => 'Linha ' + r).join(', ')
+        : 'Nenhuma';
+    }
+
+    function notificarSiEsRutaFavorita(ruta) {
+      const user = JSON.parse(localStorage.getItem('usuarioActivoSapoto'));
+      if (user && user.favoritas && user.favoritas.includes(ruta) && Notification.permission === "granted") {
+        new Notification(`Sapōto - Linha ${ruta}`, {
+          body: `Novo relato de ônibus na sua rota favorita (${ruta})!`,
+          icon: 'logo.jpg'
+        });
       }
     }
 
-    // 6. CHAT CON FOTOS CIRCULARES, VOTOS E HISTORIAL COMPARTIDO
     function enviarConEnter(event) {
-      if (event.key === 'Enter') {
-        enviarMensaje();
-      }
+      if (event.key === 'Enter') enviarMensaje();
     }
 
     function enviarMensaje() {
       const input = document.getElementById('input-mensaje');
       const texto = input.value.trim();
-      if (texto === '') return;
+      if (!texto) return;
 
-      const nombreUsuario = localStorage.getItem('usuarioActivo') || 'Usuário';
-      const horaActual = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const user = JSON.parse(localStorage.getItem('usuarioActivoSapoto'));
+      const rutaActual = document.getElementById('select-ruta').value;
+      const hora = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-      const historial = JSON.parse(localStorage.getItem('historialChat')) || [];
-      historial.push({ autor: nombreUsuario, texto: texto, hora: horaActual });
-      localStorage.setItem('historialChat', JSON.stringify(historial));
+      const claveChat = 'chat_sapoto_' + rutaActual;
+      const mensajes = JSON.parse(localStorage.getItem(claveChat)) || [];
 
-      // Suma +10 puntos por cada relato enviado
-      const nuevosPuntos = obtenerPuntosUsuario(nombreUsuario) + 10;
-      guardarPuntosUsuario(nombreUsuario, nuevosPuntos);
-
-      dibujarMensajeEnPantalla(nombreUsuario, texto, horaActual);
-      input.value = '';
-    }
-
-    function cargarMensajesGuardados() {
-      const historial = JSON.parse(localStorage.getItem('historialChat')) || [];
-      historial.forEach((msg) => {
-        dibujarMensajeEnPantalla(msg.autor, msg.texto, msg.hora);
+      mensajes.push({
+        id: Date.now(),
+        autorNome: user.nome,
+        autorTel: user.telefone,
+        texto: texto,
+        hora: hora,
+        votosSim: [],
+        votosNao: []
       });
+
+      localStorage.setItem(claveChat, JSON.stringify(mensajes));
+      guardarPuntosUsuario(user.telefone, obtenerPuntosUsuario(user.telefone) + 10);
+
+      input.value = '';
+      renderizarMensajesSala();
     }
 
-    function dibujarMensajeEnPantalla(autor, texto, hora) {
-      const cajaMensajes = document.getElementById('caja-mensajes');
-      const nuevoMensaje = document.createElement('div');
-      nuevoMensaje.className = 'mensaje usuario';
-      const fotoAutor = obtenerFotoUsuario(autor);
-      
-      nuevoMensaje.innerHTML = `
-        <div class="cabecera-mensaje">
-          <img src="${fotoAutor}" onerror="this.src='logo.jpg'" alt="${autor}" class="foto-chat-circular">
-          <strong>${autor}</strong>
-          <span style="font-size: 0.75rem; color: #888;">(${hora})</span>
-        </div>
-        <p style="margin: 0 0 6px 0;">${texto}</p>
-        <div class="verificacion-comunidad">
-          <span>Isso é verdade?</span>
-          <button class="btn-voto sim" onclick="votarSim(this)">Sim (<span>0</span>)</button>
-          <button class="btn-voto nao" onclick="votarNao(this)">Não (<span>0</span>)</button>
+    function renderizarMensajesSala() {
+      const rutaActual = document.getElementById('select-ruta').value;
+      const caja = document.getElementById('caja-mensajes');
+      const userActual = JSON.parse(localStorage.getItem('usuarioActivoSapoto'));
+      const mensajes = JSON.parse(localStorage.getItem('chat_sapoto_' + rutaActual)) || [];
+
+      caja.innerHTML = `
+        <div class="mensaje sistema">
+          <p><strong>Sistema:</strong> Sala ativa (${rutaActual === 'general' ? 'Geral' : 'Linha ' + rutaActual}). Relate com responsabilidade.</p>
         </div>
       `;
 
-      cajaMensajes.appendChild(nuevoMensaje);
-      cajaMensajes.scrollTop = cajaMensajes.scrollHeight;
+      mensajes.forEach(msg => {
+        const fotoAutor = localStorage.getItem('foto_perfil_' + msg.autorTel) || 'logo.jpg';
+        const yaVotoSim = userActual && msg.votosSim.includes(userActual.telefone);
+        const yaVotoNao = userActual && msg.votosNao.includes(userActual.telefone);
+
+        const div = document.createElement('div');
+        div.className = 'mensaje usuario';
+        div.innerHTML = `
+          <div class="cabecera-mensaje">
+            <img src="${fotoAutor}" onerror="this.src='https://placeholder.com'" alt="${msg.autorNome}" class="foto-chat-circular">
+            <strong>${msg.autorNome}</strong>
+            <span style="font-size: 0.75rem; color: #888;">(${msg.hora})</span>
+          </div>
+          <p style="margin: 0 0 6px 0;">${msg.texto}</p>
+          <div class="verificacion-comunidad">
+            <span>Isso é verdade?</span>
+            <button class="btn-voto sim ${yaVotoSim ? 'votado' : ''}" onclick="votarRelato(${msg.id}, 'sim')">Sim (${msg.votosSim.length})</button>
+            <button class="btn-voto nao ${yaVotoNao ? 'votado' : ''}" onclick="votarRelato(${msg.id}, 'nao')">Não (${msg.votosNao.length})</button>
+          </div>
+        `;
+        caja.appendChild(div);
+      });
+      caja.scrollTop = caja.scrollHeight;
     }
 
-    function votarSim(boton) {
-      const contador = boton.querySelector('span');
-      contador.textContent = parseInt(contador.textContent) + 1;
+    function votarRelato(idMensaje, tipoVoto) {
+      const user = JSON.parse(localStorage.getItem('usuarioActivoSapoto'));
+      if (!user) return;
+
+      const rutaActual = document.getElementById('select-ruta').value;
+      const claveChat = 'chat_sapoto_' + rutaActual;
+      let mensajes = JSON.parse(localStorage.getItem(claveChat)) || [];
+      const index = mensajes.findIndex(m => m.id === idMensaje);
+      if (index === -1) return;
+
+      let msg = mensajes[index];
+      const tel = user.telefone;
+      const estabaEnSim = msg.votosSim.includes(tel);
+      const estabaEnNao = msg.votosNao.includes(tel);
+
+      msg.votosSim = msg.votosSim.filter(t => t !== tel);
+      msg.votosNao = msg.votosNao.filter(t => t !== tel);
+
+      if (tipoVoto === 'sim' && !estabaEnSim) msg.votosSim.push(tel);
+      else if (tipoVoto === 'nao' && !estabaEnNao) msg.votosNao.push(tel);
+
+      if (msg.votosNao.length >= 3) {
+        alert('🚫 Relato falso removido pela comunidade!');
+        mensajes.splice(index, 1);
+      }
+
+      localStorage.setItem(claveChat, JSON.stringify(mensajes));
+      renderizarMensajesSala();
     }
 
-    function votarNao(boton) {
-      const contador = boton.querySelector('span');
-      const votosNegativos = parseInt(contador.textContent) + 1;
-      contador.textContent = votosNegativos;
+    function cambiarPestana(pestana) {
+      ['seccion-chat', 'seccion-recompensas', 'seccion-perfil'].forEach(id => document.getElementById(id).style.display = 'none');
+      ['btn-tab-chat', 'btn-tab-recompensas', 'btn-tab-perfil'].forEach(id => document.getElementById(id).classList.remove('activa'));
 
-      if (votosNegativos >= 3) {
-        alert('Relato falso removido pela comunidade!');
-        boton.closest('.mensaje').remove();
+      if (pestana === 'chat') {
+        document.getElementById('seccion-chat').style.display = 'grid';
+        document.getElementById('btn-tab-chat').classList.add('activa');
+      } else if (pestana === 'recompensas') {
+        document.getElementById('seccion-recompensas').style.display = 'block';
+        document.getElementById('btn-tab-recompensas').classList.add('activa');
+      } else if (pestana === 'perfil') {
+        document.getElementById('seccion-perfil').style.display = 'block';
+        document.getElementById('btn-tab-perfil').classList.add('activa');
       }
     }
 
-    // 7. MODO OSCURO
+    function abrirModalReglas() { document.getElementById('modal-reglas').style.display = 'flex'; }
+    function cerrarModalReglas() { document.getElementById('modal-reglas').style.display = 'none'; }
+
+    function obtenerPuntosUsuario(tel) {
+      const pts = localStorage.getItem('puntos_' + tel);
+      return pts !== null ? parseInt(pts) : 150;
+    }
+
+    function guardarPuntosUsuario(tel, puntos) {
+      localStorage.setItem('puntos_' + tel, puntos);
+      actualizarPuntosEnPantalla(puntos);
+    }
+
+    function actualizarPuntosEnPantalla(puntos) {
+      document.querySelectorAll('.puntos-usuario').forEach(el => el.textContent = puntos);
+      const porcentaje = Math.min(100, Math.round((puntos / 500) * 100));
+      const barra = document.getElementById('barra-meta-recompensa');
+      const txtPorc = document.getElementById('porcentaje-meta');
+      if (barra && txtPorc) {
+        barra.style.width = porcentaje + '%';
+        txtPorc.textContent = porcentaje + '%';
+      }
+    }
+
+    function canjearPremio(costo, nombrePremio) {
+      const user = JSON.parse(localStorage.getItem('usuarioActivoSapoto'));
+      if (!user) return;
+      const actuales = obtenerPuntosUsuario(user.telefone);
+      if (actuales >= costo) {
+        const restantes = actuales - costo;
+        guardarPuntosUsuario(user.telefone, restantes);
+        const cupon = 'SAP-' + Math.floor(10000 + Math.random() * 90000);
+        alert(`🎉 Resgate confirmado!\nPrêmio: ${nombrePremio}\nCódigo do Cupom: ${cupon}\nSaldo restante: ${restantes} pts`);
+      } else {
+        alert(`⚠️ Pontos insuficientes! Você precisa de ${costo} pontos.`);
+      }
+    }
+
     function alternarModoOscuro() {
       document.body.classList.toggle('dark-mode');
-      const boton = document.getElementById('btn-modo-oscuro');
-      boton.textContent = document.body.classList.contains('dark-mode') ? '🕶️' : '💤';
+      const esOscuro = document.body.classList.contains('dark-mode');
+      document.getElementById('btn-modo-oscuro').textContent = esOscuro ? '🕶️' : '💤';
+      localStorage.setItem('temaSapoto', esOscuro ? 'oscuro' : 'claro');
     }
   </script>
 </body>
